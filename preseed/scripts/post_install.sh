@@ -2,11 +2,11 @@
 
 # NOTE: Script will be run at end of install inside a chroot
 
-apt update
-for pkg in /etc/pkgs/*.deb
-do
-  apt install $pkg
-done
+#apt update
+# for pkg in /etc/pkgs/*.deb
+# do
+#   apt install $pkg
+# done
 
 # Packages to be removed, one per line. Wildcards allowed
 TOBEREMOVED="
@@ -23,4 +23,4 @@ ufw enable
 ufw default deny incoming
 
 # Next boot will show OEM user configuration
-oem-config-prepare --quiet
+#oem-config-prepare --quiet

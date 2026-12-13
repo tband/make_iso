@@ -10,7 +10,7 @@ ${prog_name}
   --update,-u  Update the packages.
   --chroot,-c  This option gives a root shell in the ISO to make modifications. Things you can
                do is adding, removing packages with apt-get.
-  --winboat,-w Install winboat to run Window applications
+  --winboat,-w Install winboat to run Windows applications
   --signal,-s  Install signal desktop
   --version,-v Show version
   --help,-h    This help
@@ -136,6 +136,9 @@ menuentry \"Repair Cafe OEM install, One question: Setup disk\" --class linuxmin
 	initrd	${INITRD}
 }
 "
+  # Since Mint 27, an extra boot menu makes no sesnse.
+  unattendedOEM=""
+
   awk -vunattendedOEM="$unattendedOEM" '/OEM install/ {print unattendedOEM} ; {print}' $ISO_FILES/boot/grub/grub.cfg > $ISO_FILES/boot/grub/grub.cfg_new
   mv $ISO_FILES/boot/grub/grub.cfg_new $ISO_FILES/boot/grub/grub.cfg
 
@@ -150,6 +153,8 @@ label unattendedOEMnodisk
   kernel /casper/vmlinuz
   append  DEBCONF_DEBUG=5 file=/cdrom/preseed/seed/linuxmint_custom_nodisk.seed oem-config/enable=true boot=casper initrd=/casper/initrd.lz -- auto noprompt automatic-ubiquity
 "
+  # Since Mint 27, an extra boot menu makes no sesnse.
+  unattendedOEM=""
   awk -vunattendedOEM="$unattendedOEM" '/label oem/ {print unattendedOEM} ; {print}' $ISO_FILES/isolinux/live.cfg > $ISO_FILES/isolinux/live.cfg_new
   mv $ISO_FILES/isolinux/live.cfg_new $ISO_FILES/isolinux/live.cfg
 
@@ -184,10 +189,21 @@ then
           $ISO_DIR/squashfs/etc/apt/sources.list.d/official-package-repositories.list
   sudo cp preseed/etc/default/grub.d/99-custom-timeout.cfg \
           $ISO_DIR/squashfs/etc/default/grub.d
+  sudo cp preseed/usr/lib/live-installer/* \
+          $ISO_DIR/squashfs/usr/lib/live-installer/
   if [ ! -z $UPDATE ]
   then
     sudo cp preseed/scripts/update.sh $ISO_DIR/squashfs/tmp
     sudo chroot $ISO_DIR/squashfs /tmp/update.sh
+    sudo cp preseed/scripts/post_install.sh $ISO_DIR/squashfs/tmp
+    sudo chroot $ISO_DIR/squashfs /tmp/post_install.sh
+    sudo cp -r preseed/etc/skel/* $ISO_DIR/squashfs/etc/skel
+    sudo cp preseed/usr/lib/live-installer/oem_autoinstall.py $ISO_DIR/squashfs/usr/lib/live-installer/oem_autoinstall.py
+    sudo cp preseed/usr/lib/live-installer/oem_autoinstall.py $ISO_DIR/squashfs/usr/lib/live-installer/oem_autoinstall.py
+    grep -E "^#?\s*(en|nl|de|es|fr)_" preseed/etc/locale.gen | sudo tee "$ISO_DIR/squashfs/etc/locale.gen" >/dev/null
+    #in-target find /etc/skel -type d -exec chmod 755 {} \; ; \
+    #in-target find /etc/skel -type f -exec chmod 644 {} \; ; \
+    sudo cp preseed/etc/apt/sources.list.d/official-package-repositories.list $ISO_DIR/squashfs/etc/apt/sources.list.d/official-package-repositories.list
   fi
   if [ ! -z $WINBOAT ]
   then

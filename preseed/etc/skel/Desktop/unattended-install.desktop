@@ -1,0 +1,9 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=Unattended Mint Installer
+Comment=Wipe the internal disk and install Linux Mint (OEM mode)
+Exec=/usr/lib/live-installer/start-oem-install.sh
+Icon=system-software-install
+Terminal=true
+Categories=System;
