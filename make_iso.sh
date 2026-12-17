@@ -38,7 +38,8 @@ fi
 eval set -- "$OPTIONS"
 
 # Initialize variables
-unset UNSQUASH CHROOT DEBUG UPDATE WINBOAT
+unset CHROOT DEBUG UPDATE WINBOAT
+UNSQUASH=1
 while true; do
   case "$1" in
     -i) ISO_IN="$2"; shift 2;;
@@ -191,19 +192,19 @@ then
           $ISO_DIR/squashfs/etc/default/grub.d
   sudo cp preseed/usr/lib/live-installer/* \
           $ISO_DIR/squashfs/usr/lib/live-installer/
+  sudo cp preseed/scripts/post_install.sh $ISO_DIR/squashfs/tmp
+  sudo chroot $ISO_DIR/squashfs /tmp/post_install.sh
+  sudo cp -r preseed/etc/skel/* $ISO_DIR/squashfs/etc/skel
+  sudo cp preseed/usr/lib/live-installer/oem_autoinstall.py $ISO_DIR/squashfs/usr/lib/live-installer/oem_autoinstall.py
+  sudo cp preseed/usr/lib/live-installer/oem_autoinstall.py $ISO_DIR/squashfs/usr/lib/live-installer/oem_autoinstall.py
+  grep -E "^#?\s*(en|nl|de|es|fr)_" preseed/etc/locale.gen | sudo tee "$ISO_DIR/squashfs/etc/locale.gen" >/dev/null
+  #in-target find /etc/skel -type d -exec chmod 755 {} \; ; \
+  #in-target find /etc/skel -type f -exec chmod 644 {} \; ; \
+  sudo cp preseed/etc/apt/sources.list.d/official-package-repositories.list $ISO_DIR/squashfs/etc/apt/sources.list.d/official-package-repositories.list
   if [ ! -z $UPDATE ]
   then
     sudo cp preseed/scripts/update.sh $ISO_DIR/squashfs/tmp
     sudo chroot $ISO_DIR/squashfs /tmp/update.sh
-    sudo cp preseed/scripts/post_install.sh $ISO_DIR/squashfs/tmp
-    sudo chroot $ISO_DIR/squashfs /tmp/post_install.sh
-    sudo cp -r preseed/etc/skel/* $ISO_DIR/squashfs/etc/skel
-    sudo cp preseed/usr/lib/live-installer/oem_autoinstall.py $ISO_DIR/squashfs/usr/lib/live-installer/oem_autoinstall.py
-    sudo cp preseed/usr/lib/live-installer/oem_autoinstall.py $ISO_DIR/squashfs/usr/lib/live-installer/oem_autoinstall.py
-    grep -E "^#?\s*(en|nl|de|es|fr)_" preseed/etc/locale.gen | sudo tee "$ISO_DIR/squashfs/etc/locale.gen" >/dev/null
-    #in-target find /etc/skel -type d -exec chmod 755 {} \; ; \
-    #in-target find /etc/skel -type f -exec chmod 644 {} \; ; \
-    sudo cp preseed/etc/apt/sources.list.d/official-package-repositories.list $ISO_DIR/squashfs/etc/apt/sources.list.d/official-package-repositories.list
   fi
   if [ ! -z $WINBOAT ]
   then
